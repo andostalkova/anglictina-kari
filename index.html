@@ -194,10 +194,34 @@ function pickRound(pool, n) {
   }
   return out;
 }
+// Britská výslovnost: vybere se výslovně hlas en-GB, jinak by tablet mohl číst jiným hlasem
+let VOICES = [];
+function loadVoices() {
+  if (!HAS_SPEECH) return;
+  VOICES = speechSynthesis.getVoices();
+}
+function voiceScore(v) {
+  const n = v.name.toLowerCase();
+  let s = 0;
+  if (/natural|neural|online/.test(n)) s += 10;
+  if (/google uk english|daniel|serena|kate|libby|sonia|hazel|oliver|martha|arthur|susan|george/.test(n)) s += 5;
+  if (v.localService) s += 1;
+  return s;
+}
+function britishVoice() {
+  const gb = VOICES.filter(v => v.lang.replace('_', '-').toLowerCase() === 'en-gb');
+  return gb.sort((a, b) => voiceScore(b) - voiceScore(a))[0] || null;
+}
+if (HAS_SPEECH) {
+  loadVoices();
+  speechSynthesis.addEventListener('voiceschanged', () => { loadVoices(); if (view === 'home') render(); });
+}
 function speak(text) {
   if (!HAS_SPEECH) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text.replace(/^(a|an)\s+/i, ''));
+  const v = britishVoice();
+  if (v) u.voice = v;
   u.lang = 'en-GB';
   u.rate = 0.85;
   speechSynthesis.speak(u);
@@ -323,7 +347,8 @@ function renderHome() {
     <div class="card">
       <span class="lbl">Jak procvičovat</span>
       <div class="modes">${MODES.map(m => `<button class="mode ${S.mode === m[0] ? 'on' : ''}" data-act="mode" data-v="${m[0]}">${m[1]}<small>${m[2]}</small></button>`).join('')}</div>
-      ${HAS_SPEECH ? `<span class="lbl">Čtení nahlas</span><div class="seg">${snd('true')}${snd('false')}</div>` : ''}
+      ${HAS_SPEECH ? `<span class="lbl">Čtení nahlas (britská angličtina)</span><div class="seg">${snd('true')}${snd('false')}</div>
+        ${VOICES.length && !britishVoice() ? '<p class="subtitle small" style="text-align:left">Tento tablet nemá britský hlas, bude číst jiným. Britský hlas se doinstaluje v nastavení tabletu (Hlasový výstup / Text-to-speech, jazyk angličtina – Velká Británie).</p>' : ''}` : ''}
     </div>
     <button class="big" data-act="all">🎲 Všechno promíchané <small>(${ROUND} otázek ze všech kapitol)</small></button>
     ${hardCount ? `<button class="big alt" data-act="hard">🔁 Moje chyby <small>(${slov(hardCount)} k procvičení)</small></button>` : ''}
