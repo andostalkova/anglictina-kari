@@ -131,6 +131,13 @@
 </head>
 <body>
 <div id="app"></div>
+<script>
+// Kdyby se appka na zařízení nespustila, ukáže se důvod místo prázdné stránky
+window.onerror = function (msg, src, line) {
+  var el = document.getElementById('app');
+  if (el && !el.innerHTML) el.innerHTML = '<h1>Appka se nespustila</h1><p class="subtitle">Chyba: ' + String(msg).replace(/</g, '&lt;') + ' (řádek ' + line + ', ' + String(src).split('/').pop() + ')</p>';
+};
+</script>
 <script src="data.js"></script>
 <script>
 const STORE = 'anglictina-karinka-v1';
@@ -213,8 +220,10 @@ function britishVoice() {
   return gb.sort((a, b) => voiceScore(b) - voiceScore(a))[0] || null;
 }
 if (HAS_SPEECH) {
-  loadVoices();
-  speechSynthesis.addEventListener('voiceschanged', () => { loadVoices(); if (view === 'home') render(); });
+  try {
+    loadVoices();
+    speechSynthesis.onvoiceschanged = () => { loadVoices(); if (view === 'home') render(); };
+  } catch (e) {}
 }
 function speak(text) {
   if (!HAS_SPEECH) return;
