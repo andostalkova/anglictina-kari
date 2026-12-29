@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Angličtina – slovíčka</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f7f6f2;
+    --surface: #ffffff;
+    --border: rgba(0,0,0,0.1);
+    --text: #1a1a1a;
+    --text-muted: #6b6b6b;
+    --teal: #1D9E75;
+    --teal-light: #E1F5EE;
+    --teal-dark: #085041;
+    --amber-light: #FAEEDA;
+    --amber-border: #EF9F27;
+    --amber-text: #633806;
+    --red-light: #FCEBEB;
+    --red-border: #A32D2D;
+    --red-text: #501313;
+    --radius: 14px;
+    --radius-pill: 999px;
+  }
+
+  body {
+    font-family: 'Nunito', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 1.5rem 1rem 3rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #app { width: 100%; max-width: 820px; }
+
+  button { font-family: inherit; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+
+  h1 { font-family: 'Fredoka One', 'Nunito', sans-serif; font-weight: 400; font-size: 36px; letter-spacing: -0.5px; margin-bottom: 4px; }
+  h2 { font-size: 15px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: .6px; margin: 1.6rem 0 .7rem; }
+  .subtitle { font-size: 16px; color: var(--text-muted); margin-bottom: 1.2rem; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1rem; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+
+  .lbl { font-size: 13px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; display: block; }
+  .modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+  .mode { border: 2px solid var(--border); background: #fff; border-radius: var(--radius); padding: 12px 8px; min-height: 84px; font-size: 18px; font-weight: 800; color: var(--text); }
+  .mode small { display: block; font-size: 13px; font-weight: 600; color: var(--text-muted); margin-top: 4px; }
+  .mode.on { border-color: var(--teal); background: var(--teal-light); color: var(--teal-dark); }
+  .seg { display: inline-flex; border: 2px solid var(--teal); border-radius: var(--radius-pill); overflow: hidden; }
+  .seg button { border: 0; background: #fff; color: var(--teal-dark); font-size: 16px; font-weight: 700; padding: 12px 18px; min-height: 48px; }
+  .seg button.on { background: var(--teal); color: #fff; }
+
+  .big { display: flex; width: 100%; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: var(--radius); background: var(--teal); color: #fff; font-size: 22px; font-weight: 800; min-height: 72px; padding: 14px 20px; margin-bottom: 12px; }
+  .big small { font-weight: 600; opacity: .85; font-size: 15px; }
+  .big.alt { background: var(--amber-light); color: var(--amber-text); border: 2px solid var(--amber-border); }
+
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+  .tile { position: relative; background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius); padding: 16px 12px; min-height: 120px; text-align: center; font-size: 18px; font-weight: 800; color: var(--text); }
+  .tile .emo { display: block; font-size: 38px; line-height: 1.2; }
+  .tile .en { display: block; font-size: 14px; font-weight: 600; color: var(--text-muted); }
+  .tile .cnt { display: block; font-size: 13px; font-weight: 600; color: var(--text-muted); margin-top: 2px; }
+  .tile .todo { position: absolute; top: 8px; right: 8px; background: var(--amber-light); color: var(--amber-text); border: 1px solid var(--amber-border); border-radius: var(--radius-pill); font-size: 12px; font-weight: 800; padding: 2px 9px; }
+  .tile:active, .big:active, .opt:active, .seg button:active, .mode:active { transform: scale(.98); }
+
+  .chap { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin: 1.6rem 0 .7rem; }
+  .chap h2 { margin: 0; }
+  .chap button { border: 2px solid var(--teal); background: #fff; color: var(--teal-dark); border-radius: var(--radius-pill); font-weight: 700; font-size: 15px; padding: 8px 16px; min-height: 44px; }
+
+  .foot { margin-top: 2rem; text-align: center; }
+  .foot button { border: 0; background: none; color: var(--text-muted); text-decoration: underline; font-size: 14px; padding: 10px; }
+
+  .topbar { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+  .back { border: 2px solid var(--border); background: #fff; border-radius: var(--radius-pill); font-size: 16px; font-weight: 700; padding: 10px 16px; min-height: 48px; color: var(--text); }
+  .topbar .info { flex: 1; text-align: right; font-size: 16px; font-weight: 800; color: var(--text-muted); }
+  .progress-bar { height: 10px; background: #fff; border-radius: var(--radius-pill); overflow: hidden; margin-bottom: 1.2rem; border: 1px solid var(--border); }
+  .progress-fill { height: 100%; background: var(--teal); transition: width .4s ease; }
+
+  .tag { display: inline-block; background: var(--teal-light); color: var(--teal-dark); border-radius: var(--radius-pill); font-size: 13px; font-weight: 800; padding: 4px 14px; margin-bottom: 14px; }
+  .prompt { display: flex; align-items: center; justify-content: center; gap: 14px; text-align: center; font-size: 44px; font-weight: 800; line-height: 1.2; padding: 1.2rem 0 1.4rem; word-break: break-word; }
+  .speak { flex: none; border: 2px solid var(--teal); background: var(--teal-light); border-radius: 50%; width: 56px; height: 56px; font-size: 26px; line-height: 1; }
+
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .opt { border: 2px solid var(--border); background: #fff; border-radius: var(--radius); min-height: 82px; padding: 12px 14px; font-size: 26px; font-weight: 700; color: var(--text); word-break: break-word; }
+  .opt.good { background: var(--teal-light); border-color: var(--teal); color: var(--teal-dark); }
+  .opt.bad { background: var(--red-light); border-color: var(--red-border); color: var(--red-text); }
+  .opt.dim { opacity: .45; }
+
+  .pattern { text-align: center; font-family: ui-monospace, Consolas, monospace; font-size: 30px; font-weight: 700; letter-spacing: 2px; color: var(--text-muted); margin-bottom: 14px; word-break: break-all; }
+  .typed { display: block; width: 100%; font-family: inherit; font-size: 36px; font-weight: 700; text-align: center; border: 3px solid var(--teal); border-radius: var(--radius); padding: 14px; min-height: 76px; outline: none; background: #fff; color: var(--text); }
+  .typed:focus { box-shadow: 0 0 0 4px var(--teal-light); }
+  .row { display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+  .row .next { flex: 1; }
+  .hintb { border: 2px solid var(--amber-border); background: var(--amber-light); color: var(--amber-text); border-radius: var(--radius-pill); font-size: 18px; font-weight: 800; padding: 14px 24px; min-height: 56px; }
+  .hintb:disabled { opacity: .4; }
+  .small { font-size: 14px; margin: 12px 0 0; text-align: center; }
+  .mine { font-size: 30px; font-weight: 800; letter-spacing: 1px; }
+  .mine .x { color: var(--red-border); text-decoration: underline; }
+
+  .feedback { margin-top: 18px; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 22px; font-weight: 800; }
+  .feedback.ok { color: var(--teal-dark); }
+  .feedback.no { color: var(--red-text); }
+  .feedback .lines { display: flex; flex-direction: column; gap: 6px; }
+  .next { border: 0; background: var(--teal); color: #fff; border-radius: var(--radius-pill); font-size: 20px; font-weight: 800; padding: 14px 30px; min-height: 56px; }
+
+  .result { text-align: center; }
+  .result .stars { font-size: 52px; margin: 6px 0; }
+  .result .score { font-size: 40px; font-weight: 800; }
+  .mist { text-align: left; margin-top: 16px; }
+  .mist li { list-style: none; padding: 10px 14px; border-radius: 10px; background: var(--red-light); color: var(--red-text); font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+  .mist li span { font-weight: 600; opacity: .8; }
+
+  @media (max-width: 700px) {
+    .modes { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 560px) {
+    h1 { font-size: 30px; }
+    .opts { grid-template-columns: 1fr; }
+    .prompt { font-size: 34px; }
+    .pattern { font-size: 24px; }
+    .typed { font-size: 30px; }
+    .tiles { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="data.js"></script>
+<script>
+const STORE = 'anglictina-karinka-v1';
+const ROUND = 25;
+const EMOJI = [['čísl','🔢'],['barv','🎨'],['lidé','👨‍👩‍👧'],['zvířat','🐶'],['ovoc','🍎'],['jídl','🍕'],['škol','🎒'],['věci','🏠'],['sport','⚽'],['část','🦶']];
+const MODES = [
+  ['type', '✍️ Psaní', 'CZ → EN, naťukáš slovo'],
+  ['choice', '👆 Výběr', 'CZ → EN, vybereš z možností'],
+  ['en2cz', '👆 EN → CZ', 'vybereš český překlad'],
+  ['mix', '🎲 Mix', 'nejvíc psaní a CZ → EN']
+];
+const HAS_SPEECH = 'speechSynthesis' in window;
+
+const WORDS = [];
+DATA.chapters.forEach((c, ci) => c.topics.forEach((t, ti) => {
+  t.id = ci + '-' + ti;
+  t.chapter = ci;
+  const m = t.title.match(/^(.*?)\s*\((.*)\)$/);
+  t.cs = m ? m[1] : t.title;
+  t.en = m ? m[2] : '';
+  const low = t.cs.toLowerCase();
+  const e = EMOJI.find(x => low.startsWith(x[0]));
+  t.emoji = e ? e[1] : '📘';
+  t.words = t.words.map(([en, cz]) => {
+    const w = { en, cz, key: en + '|' + cz, topic: t.id };
+    WORDS.push(w);
+    return w;
+  });
+}));
+
+let S;
+try { S = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { S = {}; }
+S.stats = S.stats || {};
+if (!MODES.some(m => m[0] === S.mode)) S.mode = 'mix';
+if (S.sound === undefined) S.sound = true;
+function save() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} }
+
+// Váha slova: 1 = umí, výš = dělá chyby a bude se objevovat častěji
+const weight = w => (S.stats[w.key] && S.stats[w.key].w) || 1;
+const hard = w => weight(w) > 1;
+
+const slov = n => n + (n === 1 ? ' slovo' : n >= 2 && n <= 4 ? ' slova' : ' slov');
+// Při psaní se členy a / an nevyžadují
+const bare = s => s.toLowerCase().replace(/^(a|an)\s+/, '').replace(/\s+/g, ' ').trim();
+
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+function shuffle(a) {
+  a = a.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function pickRound(pool, n) {
+  const left = pool.slice(), out = [];
+  while (out.length < n && left.length) {
+    const total = left.reduce((a, w) => a + weight(w), 0);
+    let r = Math.random() * total, i = 0;
+    for (; i < left.length - 1; i++) { r -= weight(left[i]); if (r < 0) break; }
+    out.push(left.splice(i, 1)[0]);
+  }
+  return out;
+}
+function speak(text) {
+  if (!HAS_SPEECH) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text.replace(/^(a|an)\s+/i, ''));
+  u.lang = 'en-GB';
+  u.rate = 0.85;
+  speechSynthesis.speak(u);
+}
+
+function makeQuestion(word) {
+  let kind = S.mode;
+  if (kind === 'mix') { const r = Math.random(); kind = r < .5 ? 'type' : r < .8 ? 'choice' : 'en2cz'; }
+  if (kind === 'type') {
+    // Správných je víc, když má česky stejně znějící slovo víc anglických (city / town)
+    const accept = [...new Set(WORDS.filter(w => w.cz === word.cz).map(w => bare(w.en)))];
+    return { kind, dir: 'cz2en', word, ans: bare(word.en), accept };
+  }
+  const dir = kind === 'en2cz' ? 'en2cz' : 'cz2en';
+  const field = dir === 'en2cz' ? 'cz' : 'en';
+  const ans = word[field];
+  const others = WORDS.filter(w => w.key !== word.key && w.cz !== word.cz && w[field] !== ans);
+  const cand = shuffle(others.filter(w => w.topic === word.topic)).concat(shuffle(others.filter(w => w.topic !== word.topic)));
+  const opts = [ans];
+  for (const w of cand) {
+    if (opts.length >= 4) break;
+    if (!opts.includes(w[field])) opts.push(w[field]);
+  }
+  return { kind: 'choice', dir, word, ans, options: shuffle(opts) };
+}
+
+let view = 'home', Q = null;
+
+function resetQ() { Q.done = false; Q.good = false; Q.picked = null; Q.typed = ''; Q.hints = 0; }
+
+function startRound(pool, label) {
+  const words = pickRound(pool, ROUND);
+  if (!words.length) return;
+  Q = { pool, label, qs: words.map(makeQuestion), i: 0, ok: 0, wrong: [] };
+  resetQ();
+  view = 'quiz';
+  render();
+  autoSpeak();
+}
+function autoSpeak() {
+  const q = Q.qs[Q.i];
+  if (S.sound && q.kind === 'choice' && q.dir === 'en2cz') speak(q.word.en);
+}
+function record(q, good, helped) {
+  const st = S.stats[q.word.key] || { w: 1, ok: 0, bad: 0 };
+  if (good && !helped) { st.ok++; st.w = Math.max(1, st.w - 1); Q.ok++; }
+  else if (good) { st.ok++; }
+  else { st.bad++; st.w = Math.min(8, st.w + 3); Q.wrong.push(q.word); }
+  S.stats[q.word.key] = st;
+  save();
+  Q.good = good;
+  Q.done = true;
+}
+function answer(idx) {
+  if (Q.done) return;
+  const q = Q.qs[Q.i];
+  Q.picked = idx;
+  record(q, q.options[idx] === q.ans, false);
+  render();
+  if (S.sound && q.dir === 'cz2en') speak(q.word.en);
+  if (Q.good) {
+    const round = Q, at = Q.i;
+    setTimeout(() => { if (Q === round && Q.i === at && view === 'quiz') next(); }, 1000);
+  }
+}
+function submitTyped() {
+  if (Q.done) return;
+  const q = Q.qs[Q.i];
+  const input = document.getElementById('typed');
+  const val = input ? bare(input.value) : '';
+  if (!val) return;
+  Q.typed = val;
+  record(q, q.accept.includes(val), Q.hints > 0);
+  render();
+  if (S.sound) speak(q.word.en);
+}
+function hint() {
+  const q = Q.qs[Q.i], input = document.getElementById('typed');
+  if (Q.done || !input || Q.hints >= q.ans.length) return;
+  const v = input.value;
+  Q.hints++;
+  while (Q.hints < q.ans.length && q.ans[Q.hints - 1] === ' ') Q.hints++;
+  render();
+  const again = document.getElementById('typed');
+  again.value = v;
+  again.focus();
+}
+function next() {
+  Q.i++;
+  if (Q.i >= Q.qs.length) { view = 'result'; render(); return; }
+  resetQ();
+  render();
+  autoSpeak();
+}
+
+function pool(kind, id) {
+  if (kind === 'all') return WORDS;
+  if (kind === 'hard') return WORDS.filter(hard);
+  if (kind === 'topic') return WORDS.filter(w => w.topic === id);
+  if (kind === 'chapter') return WORDS.filter(w => w.topic.split('-')[0] === id);
+  return [];
+}
+
+function renderHome() {
+  const hardCount = WORDS.filter(hard).length;
+  const multi = DATA.chapters.length > 1;
+  const tile = t => {
+    const todo = t.words.filter(hard).length;
+    return `<button class="tile" data-act="topic" data-id="${t.id}">
+      ${todo ? `<span class="todo">procvičit ${todo}</span>` : ''}
+      <span class="emo">${t.emoji}</span>${esc(t.cs)}
+      ${t.en ? `<span class="en">${esc(t.en)}</span>` : ''}
+      <span class="cnt">${slov(t.words.length)}</span></button>`;
+  };
+  const chapters = DATA.chapters.map((c, ci) => `
+    <div class="chap"><h2>${multi ? esc(c.title) : 'Podle tématu'}</h2>
+      ${multi ? `<button data-act="chapter" data-id="${ci}">🎲 Promíchat kapitolu</button>` : ''}</div>
+    <div class="tiles">${c.topics.map(tile).join('')}</div>`).join('');
+  const snd = v => `<button data-act="sound" data-v="${v}" class="${String(S.sound) === v ? 'on' : ''}">${v === 'true' ? '🔊 Zapnuto' : 'Vypnuto'}</button>`;
+  return `
+    <h1>Angličtina – slovíčka</h1>
+    <p class="subtitle">Vyber, jak a co chceš procvičovat. Slova, ve kterých uděláš chybu, se budou objevovat častěji.</p>
+    <div class="card">
+      <span class="lbl">Jak procvičovat</span>
+      <div class="modes">${MODES.map(m => `<button class="mode ${S.mode === m[0] ? 'on' : ''}" data-act="mode" data-v="${m[0]}">${m[1]}<small>${m[2]}</small></button>`).join('')}</div>
+      ${HAS_SPEECH ? `<span class="lbl">Čtení nahlas</span><div class="seg">${snd('true')}${snd('false')}</div>` : ''}
+    </div>
+    <button class="big" data-act="all">🎲 Všechno promíchané <small>(${ROUND} otázek ze všech kapitol)</small></button>
+    ${hardCount ? `<button class="big alt" data-act="hard">🔁 Moje chyby <small>(${slov(hardCount)} k procvičení)</small></button>` : ''}
+    ${chapters}
+    <div class="foot"><button data-act="reset">Smazat pokrok</button></div>`;
+}
+
+function letters(typed, ans) {
+  return typed.split('').map((c, i) => `<span class="${c === ans[i] ? '' : 'x'}">${esc(c === ' ' ? '·' : c)}</span>`).join('');
+}
+
+function renderQuiz() {
+  const q = Q.qs[Q.i], done = Q.done;
+  const shown = q.dir === 'en2cz' ? q.word.en : q.word.cz;
+  let body;
+  if (q.kind === 'choice') {
+    const opts = q.options.map((o, i) => {
+      let cls = '';
+      if (done) cls = o === q.ans ? 'good' : (i === Q.picked ? 'bad' : 'dim');
+      return `<button class="opt ${cls}" data-act="answer" data-i="${i}" ${done ? 'disabled' : ''}>${esc(o)}</button>`;
+    }).join('');
+    let fb = '';
+    if (done) {
+      const en = q.dir === 'cz2en' ? ` <span style="font-weight:600">(${esc(q.word.en)})</span>` : '';
+      fb = Q.good
+        ? `<div class="feedback ok">✅ Správně!${en}</div>`
+        : `<div class="feedback no"><span>❌ Správně je: <b>${esc(q.ans)}</b></span><button class="next" data-act="next">Dál →</button></div>`;
+    }
+    body = `<div class="opts">${opts}</div>${fb}`;
+  } else if (!done) {
+    const pat = q.ans.split('').map((c, i) => c === ' ' ? '\u00a0\u00a0' : (i < Q.hints ? esc(c) : '_')).join(' ');
+    body = `<div class="pattern">${pat}</div>
+      <input id="typed" class="typed" type="text" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" lang="en" aria-label="Anglicky">
+      <div class="row"><button class="hintb" data-act="hint" ${Q.hints >= q.ans.length ? 'disabled' : ''}>💡 Nápověda</button>
+        <button class="next" data-act="check">Zkontrolovat ✓</button></div>
+      <p class="subtitle small">Napiš anglicky. Slovíčka „a“ a „an“ psát nemusíš.</p>`;
+  } else {
+    const sp = `<button class="speak" data-act="speakw" aria-label="Přečíst">🔊</button>`;
+    body = Q.good
+      ? `<div class="feedback ok"><span>✅ Správně${Q.hints ? ' (s nápovědou)' : ''}: <b>${esc(q.word.en)}</b></span>${sp}</div>
+         <div class="row"><button class="next" data-act="next">Dál →</button></div>`
+      : `<div class="feedback no"><div class="lines">
+           <span>❌ Napsala jsi: <span class="mine">${letters(Q.typed, q.ans)}</span></span>
+           <span>Správně je: <b>${esc(q.word.en)}</b></span></div>${sp}</div>
+         <div class="row"><button class="next" data-act="next">Dál →</button></div>`;
+  }
+  return `
+    <div class="topbar"><button class="back" data-act="home">← Zpět</button>
+      <div class="info">${Q.i + 1} / ${Q.qs.length} · ✅ ${Q.ok}</div></div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${(Q.i + (done ? 1 : 0)) / Q.qs.length * 100}%"></div></div>
+    <div class="card">
+      <span class="tag">${esc(Q.label)}</span>
+      <div class="prompt">${esc(shown)}${q.dir === 'en2cz' ? `<button class="speak" data-act="speak" aria-label="Přečíst">🔊</button>` : ''}</div>
+      ${body}
+    </div>`;
+}
+
+function renderResult() {
+  const n = Q.qs.length, r = Q.ok / n;
+  const stars = r >= .9 ? '⭐⭐⭐' : r >= .6 ? '⭐⭐' : '⭐';
+  const mist = Q.wrong.length
+    ? `<div class="mist"><h2>K zopakování</h2><ul>${Q.wrong.map(w => `<li>${esc(w.cz)} <span>= ${esc(w.en)}</span></li>`).join('')}</ul></div>`
+    : '<p class="subtitle" style="margin-top:12px">Bez chyby, skvělé! 🎉</p>';
+  return `
+    <div class="card result">
+      <h1>Hotovo!</h1>
+      <div class="stars">${stars}</div>
+      <div class="score">${Q.ok} z ${n}</div>
+      ${mist}
+    </div>
+    <button class="big" data-act="again">🔄 Další kolo <small>(${esc(Q.label)})</small></button>
+    <button class="big alt" data-act="home">🏠 Domů</button>`;
+}
+
+function render() {
+  document.getElementById('app').innerHTML = view === 'quiz' ? renderQuiz() : view === 'result' ? renderResult() : renderHome();
+  window.scrollTo(0, 0);
+  const t = document.getElementById('typed');
+  if (t) t.focus();
+}
+
+document.getElementById('app').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const act = b.dataset.act, id = b.dataset.id;
+  if (act === 'mode') { S.mode = b.dataset.v; save(); render(); }
+  else if (act === 'sound') { S.sound = b.dataset.v === 'true'; save(); if (!S.sound && HAS_SPEECH) speechSynthesis.cancel(); render(); }
+  else if (act === 'all') startRound(pool('all'), 'Všechno promíchané');
+  else if (act === 'hard') startRound(pool('hard'), 'Moje chyby');
+  else if (act === 'chapter') startRound(pool('chapter', id), DATA.chapters[id].title);
+  else if (act === 'topic') {
+    const t = DATA.chapters[id.split('-')[0]].topics[id.split('-')[1]];
+    startRound(pool('topic', id), t.cs);
+  }
+  else if (act === 'answer') answer(+b.dataset.i);
+  else if (act === 'check') submitTyped();
+  else if (act === 'hint') hint();
+  else if (act === 'next') next();
+  else if (act === 'speak' || act === 'speakw') speak(Q.qs[Q.i].word.en);
+  else if (act === 'again') startRound(Q.pool, Q.label);
+  else if (act === 'home') { view = 'home'; Q = null; if (HAS_SPEECH) speechSynthesis.cancel(); render(); }
+  else if (act === 'reset') {
+    if (confirm('Opravdu smazat všechen pokrok a chyby?')) { S.stats = {}; save(); render(); }
+  }
+});
+
+// Enter: zkontrolovat napsané slovo, po vyhodnocení jít dál
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.repeat || view !== 'quiz' || Q.qs[Q.i].kind !== 'type') return;
+  if (e.target.closest && e.target.closest('button')) return;
+  e.preventDefault();
+  if (Q.done) next(); else submitTyped();
+});
+
+render();
+</script>
+</body>
+</html>
